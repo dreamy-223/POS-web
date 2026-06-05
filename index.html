@@ -209,7 +209,21 @@
         .btn-cancel:hover { background: #e0d4d8; color: var(--text-primary); }
 
         /* RECEIPT PAPER */
-        .receipt-paper-view { background: #fff; color: #000; padding: 30px 20px; border-radius: 8px; font-family: 'Courier New', Courier, monospace; box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: left; width: 100%; max-width: 320px; margin: 0 auto; box-sizing: border-box; }
+        .receipt-paper-view {
+            background: #fff;
+            color: #000;
+            padding: 20px 28px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: left;
+            width: 100%;
+            max-width: 580px;
+            margin: 0 auto;
+            box-sizing: border-box;
+        }
 
         /* --- MOBILE & IPAD RESPONSIVE --- */
         @media (max-width: 1024px) {
@@ -279,14 +293,12 @@
             .m-nav-node i { font-size: 20px; }
             .m-nav-node.active { color: var(--primary-color); }
             
-            /* 🟥 แก้ไขปุ่มลอยเรียกตะกร้าสินค้าให้เป็นสีแดงและลอยอย่างสมบูรณ์ตาม image_982947.png */
-            /* แก้ไขปุ่มลอยเรียกตะกร้าสินค้าให้เปลี่ยนสีตามธีมระบบ */
             .mobile-cart-trigger { 
                 display: flex !important; 
                 position: fixed; 
                 bottom: 85px; 
                 right: 16px; 
-                background: var(--primary-color) !important; /* เปลี่ยนจาก #ff0000 เป็นตัวแปรธีม */
+                background: var(--primary-color) !important;
                 color: white; 
                 width: 58px; 
                 height: 58px; 
@@ -294,12 +306,11 @@
                 justify-content: center; 
                 align-items: center; 
                 font-size: 22px; 
-                box-shadow: 0 8px 25px var(--primary-glow); /* เปลี่ยนเงาให้ฟุ้งละมุนเข้ากับสีหลัก */
+                box-shadow: 0 8px 25px var(--primary-glow);
                 z-index: 1005; 
                 border: none;
             }
             
-            /* ⚪ แก้ไขตัวเลข Badge แจ้งเตือนให้อยู่ในวงกลมขาว ขอบดำ ตามเงื่อนไข */
             .badge-count { 
                 position: absolute !important;
                 top: -2px !important; 
@@ -317,6 +328,73 @@
                 font-weight: bold !important;
                 padding: 0 !important;
                 box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            }
+        }
+
+        /* --- พิมพ์ใบเสร็จ (Print Styles) --- */
+        @media print {
+            @page {
+                margin: 0; /* ลบขอบขาวของเบราว์เซอร์ออก */
+            }
+            html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+            }
+            
+            /* 1. ซ่อนทุกอย่างบนหน้าจอก่อน */
+            body * { 
+                visibility: hidden; 
+            }
+            
+            /* 2. ปลดล็อกตัวหน้าต่าง Modal ไม่ให้จัดกึ่งกลางหน้าจอ */
+            #modal-receipt-view {
+                visibility: visible !important;
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                display: block !important; /* เปลี่ยนจาก flex เป็น block เพื่อไม่ให้จัดกึ่งกลาง */
+                background: transparent !important;
+                backdrop-filter: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            
+            /* 3. ล้างค่ากล่อง Modal Body (ตัวการหลักที่ทำให้บิลไปค้างอยู่ตรงกลาง) */
+            #modal-receipt-view .modal-body {
+                visibility: visible !important;
+                position: static !important;
+                transform: none !important; /* สำคัญมาก! ล้าง transform ออกเพื่อให้ใบเสร็จลอยไปมุมซ้ายบนของกระดาษได้ */
+                animation: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            
+            /* 4. กำหนดให้ตัวใบเสร็จแสดงผลและชิดซ้ายบนสุดตามขนาดเครื่องพิมพ์ 80mm */
+            #receipt-print-window-engine, #receipt-print-window-engine * { 
+                visibility: visible !important; 
+            }
+            #receipt-print-window-engine { 
+                position: absolute !important; 
+                left: 0 !important; 
+                top: 0 !important; 
+                width: 80mm !important; /* บังคับความกว้างหน้ากระดาษสลิป 80 มิลลิเมตร */
+                background: white !important; 
+                color: black !important; 
+                padding: 5mm !important; /* ระยะห่างขอบด้านในใบเสร็จ */
+                box-shadow: none !important; 
+                margin: 0 !important;
+                border-radius: 0 !important;
+            }
+            
+            /* 5. ซ่อนปุ่มปิดและปุ่มพิมพ์บิล ไม่ให้หลุดเข้าไปในกระดาษ */
+            .no-print-element { 
+                display: none !important; 
             }
         }
     </style>
@@ -513,7 +591,7 @@
     </div>
 
     <div class="modal" id="modal-receipt-view" style="z-index: 2100;">
-        <div class="modal-body" style="background: transparent; border: none; box-shadow: none; max-width: 380px; text-align: center; padding: 0;">
+        <div class="modal-body" style="background: transparent; border: none; box-shadow: none; max-width: 640px; text-align: center; padding: 0; width: 100%;">
             <div id="receipt-print-window-engine" class="receipt-paper-view"></div>
             <div class="no-print-element" style="display: flex; gap: 16px; margin-top: 24px; justify-content: center; padding: 0 10px;">
                 <button class="btn-cancel" onclick="document.getElementById('modal-receipt-view').style.display='none'" style="background: white; border-radius: var(--radius-full); box-shadow: 0 4px 15px rgba(0,0,0,0.1);">ปิดหน้าต่าง</button>
@@ -732,26 +810,57 @@
 
         function appPrintReceiptLayoutEngine(txn, time, customer, total, itemsArray) {
             const printArea = document.getElementById('receipt-print-window-engine');
-            let itemsHtml = itemsArray.map(i => `
-                <div style="display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 8px; font-size: 14px; align-items: start;">
-                    <span style="text-align: left; word-break: break-word;">${i.name} <span style="color:#666;">x${i.qty}</span></span>
-                    <span style="text-align: right; font-family: monospace; font-weight: bold;">${(i.price * i.qty).toFixed(2)}</span>
-                </div>
-            `).join('');
+
+            // helper: pad text left + price right ให้รวมกัน COL_WIDTH ตัวอักษร
+            const COL_WIDTH = 62;
+            function receiptLine(label, value) {
+                // นับตัวอักษร (Thai อาจกว้างกว่า ใช้ visual padding ด้วย flex แทน)
+                return `
+                    <div style="display:flex; justify-content:space-between;">
+                        <span>${label}</span>
+                        <span style="white-space:nowrap; padding-left:12px;">${value}</span>
+                    </div>`;
+            }
+
+            const dashedLine = `<div style="border-bottom: 1px dashed #999; margin: 10px 0;"></div>`;
+
+            let itemsHtml = itemsArray.map(i =>
+                receiptLine(
+                    `${i.name} x${i.qty}`,
+                    `${(i.price * i.qty).toFixed(2)}`
+                )
+            ).join('');
 
             printArea.innerHTML = `
-                <div style="text-align: center; font-size: 24px; font-weight: bold; margin-bottom: 6px;">🧋 Boba Tea</div>
-                <div style="text-align: center; font-size: 13px; margin-bottom: 16px; color: #555;">สาขา ความหวาน 100%</div>
-                <div style="font-size: 13px; line-height: 1.6; border-bottom: 1px dashed #ccc; padding-bottom: 10px; margin-bottom: 12px;">
+                <div style="text-align:center; font-size:22px; font-weight:bold; margin-bottom:2px; letter-spacing:1px;">🧋 Boba Tea</div>
+                <div style="text-align:center; font-size:12px; color:#555; margin-bottom:14px; letter-spacing:1px;">Multi-Platform POS System</div>
+
+                ${dashedLine}
+
+                <div style="line-height:1.9; font-size:13px;">
                     <div><b>บิลเลขที่:</b> ${txn}</div>
                     <div><b>วันที่/เวลา:</b> ${time}</div>
-                    <div><b>ลูกค้า:</b> ${customer}</div>
+                    <div><b>ลูกค้า/โต๊ะ:</b> ${customer}</div>
                 </div>
-                <div style="border-bottom: 1px dashed #ccc; padding-bottom: 8px; margin-bottom: 12px;">${itemsHtml}</div>
-                <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; margin-top: 8px;">
-                    <span>ยอดสุทธิ</span><span>${parseFloat(total).toFixed(2)} ฿</span>
+
+                ${dashedLine}
+
+                <div style="line-height:2; font-size:13px;">
+                    ${itemsHtml}
                 </div>
-                <div style="text-align: center; font-size: 13px; margin-top: 24px; padding-top: 12px; color: #666; font-weight:bold;">ขอบคุณที่มาเติมความหวานนะคะ 💕</div>
+
+                ${dashedLine}
+
+                <div style="display:flex; justify-content:space-between; font-size:18px; font-weight:bold; margin: 4px 0 10px 0;">
+                    <span>ยอดสุทธิ</span>
+                    <span>${parseFloat(total).toFixed(2)} บาท</span>
+                </div>
+
+                ${dashedLine}
+
+                <div style="text-align:center; font-size:12px; color:#555; margin-top:8px; letter-spacing:1px;">
+                    ขอบคุณที่มาเติมความหวานนะคะ / Thank You
+                </div>
             `;
             document.getElementById('modal-receipt-view').style.display = 'flex';
         }
